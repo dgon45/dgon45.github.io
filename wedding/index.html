@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>결혼 준비 도구함 · 축의대 장부 · 식대 계산기</title>
+<meta name="description" content="로그인 없이 폰에서 바로 쓰는 무료 결혼 준비 도구. 보증인원·식대·축의금 계산기, 스드메 추가금 체크리스트, 축의대 장부(엑셀 내보내기·폰 2대 합치기), 내가 낸 경조사비 기록.">
+<style>
+:root{
+  --bg:#faf7f5; --card:#ffffff; --ink:#2b2523; --muted:#7a6f6b; --line:#ece4df;
+  --accent:#b5577a; --accent-ink:#fff; --soft:#f6e8ee; --ok:#2f7d5b; --warn:#b4462f;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#1b1718; --card:#262022; --ink:#f3ecea; --muted:#b3a6a2; --line:#3a3133;
+    --accent:#e08aab; --accent-ink:#1b1718; --soft:#3a2a31; --ok:#6fcf9f; --warn:#ff8f78; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:16px;line-height:1.5}
+header{padding:20px 16px 8px;max-width:720px;margin:0 auto}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{display:flex;gap:6px;max-width:720px;margin:0 auto;padding:8px 16px;overflow-x:auto}
+nav button{flex:1 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;border-radius:999px;font-size:15px;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+main{max-width:720px;margin:0 auto;padding:12px 16px 40px}
+section[hidden],#editTools[hidden],#vEditTools[hidden],#vPerson[hidden],#saveWarn[hidden]{display:none}
+nav .in{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;overflow:visible}
+nav .in button{white-space:normal;padding:9px 4px;font-size:14px;line-height:1.25;border-radius:14px;min-height:44px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.card h2{font-size:18px;margin:0 0 10px}
+.card h3{font-size:15px;margin:14px 0 6px;color:var(--accent)}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=tel],textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{display:inline-block;border:0;border-radius:10px;padding:12px 14px;font-size:15px;cursor:pointer;background:var(--soft);color:var(--ink);text-decoration:none}
+.btn.primary{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.btn.danger{background:transparent;color:var(--warn);border:1px solid var(--warn)}
+.btn.block{width:100%;margin-top:12px;padding:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 12px;border-radius:999px;font-size:15px;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--bg);color:var(--ink);padding:12px;font-size:15px;cursor:pointer}
+.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.result{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:15px}
+.result b{font-size:17px;text-align:right}
+.big{font-size:26px;font-weight:800;color:var(--accent)}
+.muted{color:var(--muted);font-size:13px}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.check:first-of-type{border-top:0}
+.check input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.check .t{flex:1}
+.check .t small{display:block;color:var(--muted);font-size:13px}
+.check input.amt{width:110px;padding:10px 8px;font-size:15px;min-height:44px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap}
+td:nth-child(2){min-width:60px}
+td.n{text-align:right;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);white-space:nowrap}
+td .btn{white-space:nowrap}
+th,td{padding-left:4px;padding-right:4px}
+.pill.warn{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat .v{font-size:20px;font-weight:800}
+.stat .k{font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+footer{max-width:720px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:13px}
+#ads[hidden]{display:none}
+.adlist{display:grid;gap:8px;margin-top:8px}
+.adlist a{display:block;padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;background:var(--bg)}
+.region{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:10px;font-size:14px;color:var(--muted)}
+.region[hidden],.partners[hidden]{display:none}
+.region label{white-space:nowrap}
+.region .hint{flex-basis:100%;font-size:12px}
+.region select{width:auto;padding:8px 10px;font-size:14px}
+.partners{margin:10px 0 4px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.partner{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none}
+.partner .ic{flex:none;width:44px;height:44px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:22px;overflow:hidden}
+.partner .ic img{width:100%;height:100%;object-fit:cover}
+.partner .tx{flex:1;min-width:0}
+.partner .tx b{display:block;font-size:15px}
+.partner .tx > span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.partner .go{flex:none;font-size:13px;color:var(--accent);font-weight:700}
+.adtag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:middle;font-weight:400}
+.partner.recruit{border-style:dashed}
+@media (max-width:380px){ .row3{grid-template-columns:1fr 1fr} }
+</style>
+<meta property="og:title" content="결혼 준비 도구함">
+<meta property="og:description" content="축의대 장부 · 식대 계산기 · 추가금 체크. 로그인 없이 무료.">
+<meta property="og:type" content="website">
+</head>
+<body>
+<header>
+  <h1>결혼 준비 도구함</h1>
+  <p class="sub">로그인 없음 · 무료 · 적은 내용은 <b>이 폰에만</b> 저장돼요</p>
+  <div class="note" id="saveWarn" role="alert" hidden>이 브라우저는 저장이 막혀 있어요. 새로고침하면 기록이 사라지니, 끝나면 꼭 「엑셀 파일 저장」을 눌러 주세요.</div>
+  <div class="region" id="regionBox" hidden>
+    <label for="region" style="margin:0">예식 지역</label>
+    <select id="region"><option value="">전체</option></select>
+    <span class="hint">고르면 그 지역 업체 광고만 보여 드려요</span>
+  </div>
+</header>
+<nav><div class="in" role="tablist">
+  <button role="tab" data-tab="ledger" aria-selected="true">축의대 장부</button>
+  <button role="tab" data-tab="calc" aria-selected="false">식대 계산기</button>
+  <button role="tab" data-tab="extra" aria-selected="false">추가금 체크</button>
+  <button role="tab" data-tab="given" aria-selected="false">내가 낸 돈</button>
+</div></nav>
+
+<main>
+<section id="tab-ledger">
+  <div class="card">
+    <h2>봉투 받기</h2>
+    <label>받는 쪽</label>
+    <div class="seg" id="sideSeg">
+      <button data-v="신랑" class="on">신랑측</button>
+      <button data-v="신부">신부측</button>
+    </div>
+    <label for="gName">이름 <span class="muted">(봉투에 적힌 대로)</span></label>
+    <input id="gName" type="text" list="guestList" autocomplete="off" placeholder="예: 김민수">
+    <datalist id="guestList"></datalist>
+    <label for="gRel">관계 <span class="muted">(선택 · 예: 대학친구, 회사)</span></label>
+    <input id="gRel" type="text" list="relList" autocomplete="off">
+    <datalist id="relList"></datalist>
+    <label>금액 <span class="muted">(누르면 더해져요)</span></label>
+    <div class="chips" id="amtChips">
+      <button class="chip" data-a="10000">+1만</button>
+      <button class="chip" data-a="30000">+3만</button>
+      <button class="chip" data-a="50000">+5만</button>
+      <button class="chip" data-a="100000">+10만</button>
+      <button class="chip" data-a="0">지우기</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div><label for="gAmt">금액(원)</label><input id="gAmt" type="number" inputmode="numeric" min="0" step="10000" placeholder="0"></div>
+      <div><label for="gTicket">식권(장)</label><input id="gTicket" type="number" inputmode="numeric" min="0" value="1"></div>
+    </div>
+    <label for="gMemo">메모 <span class="muted">(선택 · 예: 계좌이체, 화환)</span></label>
+    <input id="gMemo" type="text" autocomplete="off">
+    <button class="btn primary block" id="addBtn">봉투 기록하기 (번호 <span id="nextNo">1</span>)</button>
+    <div class="tools" id="editTools" style="margin-top:8px" hidden>
+      <button class="btn" id="editCancel">고치기 취소</button>
+      <button class="btn danger" id="editDelete">이 기록 지우기</button>
+    </div>
+    <p class="muted" style="margin:8px 0 0">한 봉투는 한 폰에만 적기. 지운 번호는 다시 쓰지 않아요.</p>
+    <p class="muted" style="margin:8px 0 0">손님이 몰리면 이름만 먼저 적으세요. 금액은 나중에 「금액 빈 봉투」에서 채우면 돼요.</p>
+  </div>
+
+  <div class="card">
+    <h2>지금까지</h2>
+    <div class="stats" id="stats"></div>
+    <div class="note" id="checkNote"></div>
+    <div class="partners" data-slot="본식"></div>
+  </div>
+
+  <div class="card">
+    <h2>기록 목록</h2>
+    <div class="row">
+      <select id="fSide"><option value="">전체</option><option>신랑</option><option>신부</option><option value="__empty">금액 빈 봉투</option></select>
+      <input id="fText" type="text" placeholder="이름 찾기">
+    </div>
+    <div style="overflow-x:auto;margin-top:8px">
+      <table><thead><tr><th>번호</th><th>이름</th><th>쪽</th><th class="n">금액</th><th class="n">식권</th><th></th></tr></thead>
+      <tbody id="list"></tbody></table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>내보내기 · 합치기</h2>
+    <div class="tools">
+      <button class="btn primary" id="csvBtn">엑셀 파일 저장</button>
+      <button class="btn" id="jsonBtn">합치기용 파일 저장</button>
+      <label class="btn" style="margin:0;color:var(--ink)">다른 폰 파일 합치기<input id="mergeFile" type="file" accept=".json,application/json" hidden></label>
+    </div>
+    <p class="muted">폰 2대로 받았다면: 한 폰에서 「합치기용 파일 저장」 → 카톡 등으로 다른 폰에 보내기 → 「다른 폰 파일 합치기」. 같은 기록은 한 번만 들어가요.</p>
+    <p class="muted"><b>한 봉투는 한 폰에만 적으세요.</b> 두 폰에 같은 봉투를 적으면 합칠 때 금액이 두 배가 돼요. 이름·금액이 같은 줄은 메모에 「⚠ 중복일 수 있음」이 붙어요(자동으로 지우지 않으니 직접 확인).</p>
+    <h3>하객 명단 넣기 (이름 자동완성용)</h3>
+    <textarea id="guestPaste" placeholder="카톡·엑셀에서 이름을 복사해 붙여넣으세요. 한 줄에 한 명, 또는 쉼표로 구분"></textarea>
+    <button class="btn" id="guestSave" style="margin-top:8px">명단 저장</button> <span class="muted" id="guestCount"></span>
+    <h3>장부 담당자 안내</h3>
+    <ol class="muted" style="padding-left:18px;margin:0">
+      <li>봉투는 받는 즉시 번호를 적고 상자에 넣어요. 장부 번호 = 봉투 번호.</li>
+      <li>모르는 사람이 「봉투 돌려달라」, 「대신 받아 가겠다」고 하면 혼주에게 먼저 확인해요.</li>
+      <li>끝나면 「봉투 수 = 기록 수」인지 확인하고 혼주에게 넘기며 엑셀 파일을 보내요.</li>
+    </ol>
+    <button class="btn danger block" id="resetLedger">장부 전체 지우기</button>
+  </div>
+</section>
+
+<section id="tab-calc" hidden>
+  <div class="card">
+    <h2>보증인원 · 식대 · 축의금 계산</h2>
+    <p class="muted" style="margin:0 0 8px">칸에 미리 들어 있는 숫자는 <b>예시 값이에요. 계약서 금액으로 바꾸세요.</b></p>
+    <div class="row">
+      <div><label for="cInvite">초대할 하객(명 · 가족 포함)</label><input id="cInvite" type="number" inputmode="numeric" value="300"></div>
+      <div><label for="cRate">예상 참석률(%)</label><input id="cRate" type="number" inputmode="numeric" value="70"></div>
+    </div>
+    <div class="row">
+      <div><label for="cGuarantee">계약 보증인원(명)</label><input id="cGuarantee" type="number" inputmode="numeric" value="200"></div>
+      <div><label for="cMeal">1인 식대(원)</label><input id="cMeal" type="number" inputmode="numeric" value="65000" step="1000"></div>
+    </div>
+    <div class="row">
+      <div><label for="cHall">대관료·기타 홀 비용(원)</label><input id="cHall" type="number" inputmode="numeric" value="2000000" step="100000"></div>
+      <div><label for="cGift">1팀 평균 축의금(원)</label><input id="cGift" type="number" inputmode="numeric" value="100000" step="10000"></div>
+    </div>
+    <div class="row">
+      <div><label for="cParty">1팀당 식사 인원(명)</label><input id="cParty" type="number" inputmode="decimal" value="1.3" step="0.1"></div>
+      <div><label for="cSdm">스드메 등 다른 비용(원)</label><input id="cSdm" type="number" inputmode="numeric" value="0" step="100000"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>결과</h2>
+    <div class="result" id="calcOut"></div>
+    <div class="note" id="calcNote"></div>
+    <p class="muted">「1팀」은 봉투 1개 기준이에요(부부·가족이 함께 오면 식사는 여러 명, 봉투는 1개). 숫자는 예상치예요.</p>
+    <div class="partners" data-slot="웨딩홀"></div>
+  </div>
+</section>
+
+<section id="tab-extra" hidden>
+  <div class="card">
+    <h2>계약 전에 물어볼 추가금</h2>
+    <p class="muted" style="margin-top:0">스드메는 기본 가격 말고 추가금이 많이 붙어요. 계약 전에 하나씩 물어보고, 견적에 들어 있으면 체크, 따로 내야 하면 금액을 적으세요.</p>
+    <div id="extraList"></div>
+  </div>
+  <div class="card">
+    <h2>합계</h2>
+    <div class="result" id="extraOut"></div>
+    <button class="btn danger block" id="resetExtra">체크 전체 지우기</button>
+  </div>
+</section>
+
+<section id="tab-given" hidden>
+  <div class="card">
+    <h2>내가 낸 경조사비 적기</h2>
+    <p class="muted" style="margin-top:0">결혼식·장례식·돌잔치에 <b>내가 낸 돈</b>을 적어 두면, 나중에 그분 일에 얼마 낼지 바로 찾을 수 있어요.</p>
+    <label for="vName">누구 <span class="muted">(예: 김민수)</span></label>
+    <input id="vName" type="text" list="guestList" autocomplete="off" placeholder="이름">
+    <div class="row">
+      <div><label for="vKind">무슨 일</label><select id="vKind"><option>결혼식</option><option>장례식</option><option>돌잔치</option><option>생일·기념일</option><option>개업·집들이</option><option>기타</option></select></div>
+      <div><label for="vDate">날짜</label><input id="vDate" type="text" inputmode="numeric" placeholder="2026-12-06"></div>
+    </div>
+    <label>금액 <span class="muted">(누르면 더해져요)</span></label>
+    <div class="chips" id="vChips">
+      <button class="chip" data-a="10000">+1만</button>
+      <button class="chip" data-a="30000">+3만</button>
+      <button class="chip" data-a="50000">+5만</button>
+      <button class="chip" data-a="100000">+10만</button>
+      <button class="chip" data-a="0">지우기</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div><label for="vAmt">금액(원)</label><input id="vAmt" type="number" inputmode="numeric" min="0" step="10000" placeholder="0"></div>
+      <div><label for="vRel">관계 <span class="muted">(선택)</span></label><input id="vRel" type="text" list="relList" autocomplete="off" placeholder="예: 회사"></div>
+    </div>
+    <label for="vMemo">메모 <span class="muted">(선택 · 예: 화환, 계좌이체)</span></label>
+    <input id="vMemo" type="text" autocomplete="off">
+    <button class="btn primary block" id="vAdd">낸 돈 기록하기</button>
+    <div class="tools" id="vEditTools" style="margin-top:8px" hidden>
+      <button class="btn" id="vCancel">고치기 취소</button>
+      <button class="btn danger" id="vDelete">이 기록 지우기</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>주고받은 돈</h2>
+    <div class="stats" id="vStats"></div>
+    <p class="muted" style="margin:10px 0 0">「받은 돈」은 이 폰의 <b>축의대 장부</b>에서 같은 이름을 찾아 보여 줘요.</p>
+  </div>
+
+  <div class="card">
+    <h2>기록 목록</h2>
+    <input id="vFind" type="text" placeholder="이름 찾기 (예: 김민수)">
+    <div id="vPerson" class="note" hidden></div>
+    <div style="overflow-x:auto;margin-top:8px">
+      <table><thead><tr><th>날짜</th><th>이름</th><th>일</th><th class="n">낸 돈</th><th></th></tr></thead>
+      <tbody id="vList"></tbody></table>
+    </div>
+    <div class="tools" style="margin-top:12px">
+      <button class="btn primary" id="vCsv">엑셀 파일 저장</button>
+      <button class="btn danger" id="vReset">전체 지우기</button>
+    </div>
+  </div>
+</section>
+
+<div class="card" id="ads" hidden>
+  <h2>준비물 추천</h2>
+  <p class="muted" id="adDisclosure"></p>
+  <div class="adlist" id="adList"></div>
+</div>
+</main>
+
+<footer>
+  <p>적은 내용은 서버로 보내지 않고 이 브라우저에만 저장돼요. 브라우저 기록을 지우거나 앱을 지우면 사라지니, 끝나면 꼭 「엑셀 파일 저장」을 눌러 두세요.</p>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+
+const ADS = [];
+const AD_TITLE = { ledger: "축의대에 있으면 편한 것", calc: "하객 답례품 고르기", extra: "직접 준비하면 아끼는 것", given: "경조사 봉투 미리 사 두기" };
+const AD_DISCLOSURE = "";
+
+const PARTNERS = [
+
+];
+
+const PARTNER_CONTACT = "";
+const REGIONS = ["서울","경기","인천","부산","대구","광주","대전","울산","세종","강원","충북","충남","전북","전남","경북","경남","제주"];
+const CAT_ICON = { "스튜디오":"📷", "드레스":"👗", "메이크업":"💄", "웨딩홀":"🏛️", "본식":"🎬" };
+
+const mem = {};
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); if(v) return JSON.parse(v); }catch(e){} return k in mem ? mem[k] : d; },
+  set(k, v){ mem[k] = v; try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ document.getElementById("saveWarn").hidden = false; } }
+};
+const $ = s => document.querySelector(s);
+const won = n => (Number(n)||0).toLocaleString("ko-KR") + "원";
+const man = n => { n = Number(n)||0; return n >= 10000 ? (Math.round(n/1000)/10).toLocaleString("ko-KR") + "만원" : won(n); };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("show"), 1800); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function download(name, text, type){
+  const blob = new Blob([text], {type});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+
+const tabs = document.querySelectorAll("nav button");
+function showTab(name){
+  tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name ? "true" : "false"));
+  ["ledger","calc","extra","given"].forEach(t => $("#tab-"+t).hidden = t !== name);
+  store.set("wd_tab", name);
+}
+tabs.forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+showTab(store.get("wd_tab","ledger"));
+
+let ledger = store.get("wd_ledger", []);
+let side = store.get("wd_side", "신랑");
+const device = store.get("wd_dev", null) || (()=>{ const d = uid().slice(-4); store.set("wd_dev", d); return d; })();
+let editingId = null;
+
+let maxNo = Number(store.get("wd_maxno", 0)) || 0;
+function nextNo(){ return Math.max(maxNo, ledger.reduce((m,r)=>Math.max(m, r.no||0), 0)) + 1; }
+function saveLedger(){ maxNo = Math.max(maxNo, ledger.reduce((m,r)=>Math.max(m, r.no||0), 0)); store.set("wd_maxno", maxNo); store.set("wd_ledger", ledger); renderLedger(); }
+
+document.querySelectorAll("#sideSeg button").forEach(b=>{
+  b.classList.toggle("on", b.dataset.v === side);
+  b.addEventListener("click", ()=>{ side = b.dataset.v; store.set("wd_side", side);
+    document.querySelectorAll("#sideSeg button").forEach(x=>x.classList.toggle("on", x===b)); });
+});
+document.querySelectorAll("#amtChips .chip").forEach(c=>c.addEventListener("click", ()=>{
+  const a = Number(c.dataset.a); const el = $("#gAmt");
+  el.value = a === 0 ? "" : (Number(el.value)||0) + a;
+}));
+
+function clearForm(){ $("#gName").value=""; $("#gRel").value=""; $("#gAmt").value=""; $("#gTicket").value="1"; $("#gMemo").value="";
+  editingId = null; $("#editTools").hidden = true; $("#addBtn").innerHTML = `봉투 기록하기 (번호 <span id="nextNo">${nextNo()}</span>)`; }
+
+$("#addBtn").addEventListener("click", ()=>{
+  const name = $("#gName").value.trim();
+  if(!name){ toast("이름을 적어 주세요"); $("#gName").focus(); return; }
+  const rec = { side, name, rel: $("#gRel").value.trim(), amt: Math.max(0, Number($("#gAmt").value)||0),
+    ticket: Math.max(0, Number($("#gTicket").value)||0), memo: $("#gMemo").value.trim() };
+  if(editingId){
+    const r = ledger.find(x=>x.id===editingId); Object.assign(r, rec, {at: r.at});
+    toast(`${r.no}번 고쳤어요`);
+  } else {
+    const dup = ledger.find(x=>x.name===name && x.side===side);
+    const r = Object.assign({ id: uid(), no: nextNo(), at: new Date().toISOString(), dev: device }, rec);
+    ledger.push(r);
+    toast(`${r.no}번 봉투 기록` + (dup ? " · 같은 이름이 이미 있어요" : ""));
+  }
+  saveLedger(); clearForm(); $("#gName").focus();
+});
+$("#gName").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("#addBtn").click(); } });
+
+function renderLedger(){
+  const total = ledger.reduce((s,r)=>s+(r.amt||0),0);
+  const by = s => ledger.filter(r=>r.side===s);
+  const sum = a => a.reduce((s,r)=>s+(r.amt||0),0);
+  const tickets = ledger.reduce((s,r)=>s+(r.ticket||0),0);
+  const empty = ledger.filter(r=>!r.amt).length;
+  $("#stats").innerHTML = `
+    <div class="stat"><div class="v">${man(total)}</div><div class="k">총액 · 봉투 ${ledger.length}개</div></div>
+    <div class="stat"><div class="v">${tickets}장</div><div class="k">나눠 준 식권</div></div>
+    <div class="stat"><div class="v">${man(sum(by("신랑")))}</div><div class="k">신랑측 ${by("신랑").length}개</div></div>
+    <div class="stat"><div class="v">${man(sum(by("신부")))}</div><div class="k">신부측 ${by("신부").length}개</div></div>`;
+  $("#checkNote").innerHTML = empty
+    ? `금액이 빈 봉투가 <b>${empty}개</b> 있어요. 목록에서 「금액 빈 봉투」를 골라 채워 주세요.`
+    : `마감할 때: 상자 속 봉투 수가 <b>${ledger.length}개</b>와 같은지 확인하세요.`;
+
+  const fs = $("#fSide").value, ft = $("#fText").value.trim();
+  let rows = ledger.slice().sort((a,b)=>b.no-a.no);
+  if(fs==="__empty") rows = rows.filter(r=>!r.amt); else if(fs) rows = rows.filter(r=>r.side===fs);
+  if(ft) rows = rows.filter(r=>r.name.includes(ft) || (r.rel||"").includes(ft));
+  $("#list").innerHTML = rows.length ? rows.map(r=>`
+    <tr><td>${r.no}</td>
+      <td>${esc(r.name)}${r.rel?`<br><span class="muted">${esc(r.rel)}</span>`:""}${r.memo?`<br><span class="muted">${esc(r.memo)}</span>`:""}</td>
+      <td><span class="pill">${esc(r.side)}</span></td>
+      <td class="n">${r.amt?man(r.amt):'<span class="pill warn">빈칸</span>'}</td>
+      <td class="n">${r.ticket||0}</td>
+      <td class="n"><button class="btn" data-edit="${esc(r.id)}" style="padding:6px 8px;font-size:13px">수정</button></td></tr>`).join("")
+    : `<tr><td colspan="6" class="muted">아직 기록이 없어요</td></tr>`;
+  const nn = $("#nextNo"); if(nn && !editingId) nn.textContent = nextNo();
+
+  const rels = [...new Set(ledger.map(r=>r.rel).filter(Boolean))];
+  $("#relList").innerHTML = rels.map(v=>`<option value="${esc(v)}">`).join("");
+}
+$("#fSide").addEventListener("change", renderLedger);
+$("#fText").addEventListener("input", renderLedger);
+$("#list").addEventListener("click", e=>{
+  const id = e.target.dataset.edit; if(!id) return;
+  const r = ledger.find(x=>x.id===id); if(!r) return;
+  editingId = id; side = r.side; store.set("wd_side", side);
+  document.querySelectorAll("#sideSeg button").forEach(x=>x.classList.toggle("on", x.dataset.v===side));
+  $("#gName").value=r.name; $("#gRel").value=r.rel||""; $("#gAmt").value=r.amt||""; $("#gTicket").value=r.ticket||0; $("#gMemo").value=r.memo||"";
+  $("#addBtn").innerHTML = `${r.no}번 고친 내용 저장`;
+  $("#editTools").hidden = false;
+  window.scrollTo({top:0, behavior:"smooth"}); $("#gAmt").focus({preventScroll:true});
+});
+$("#editCancel").addEventListener("click", clearForm);
+$("#editDelete").addEventListener("click", ()=>{
+  const r = ledger.find(x=>x.id===editingId); if(!r) return;
+  if(confirm(`${r.no}번 ${r.name} 기록을 지울까요? 되돌릴 수 없어요.`)){
+    ledger = ledger.filter(x=>x.id!==r.id); saveLedger(); clearForm(); toast("지웠어요 · 번호 "+r.no+"은 다시 쓰지 않아요"); }
+});
+
+$("#csvBtn").addEventListener("click", ()=>{
+  if(!ledger.length){ toast("기록이 없어요"); return; }
+  const q = v => { const t = String(v??""); return `"${(/^[=+@-]/.test(t) ? "'" + t : t).replace(/"/g,'""')}"`; };
+  const head = ["번호","쪽","이름","관계","금액","식권","메모","기록시각"];
+  const rows = ledger.slice().sort((a,b)=>a.no-b.no).map(r=>[r.no,r.side,r.name,r.rel,r.amt||0,r.ticket||0,r.memo,
+    new Date(r.at).toLocaleString("ko-KR")].map(q).join(","));
+  const sum = s => ledger.filter(r=>!s||r.side===s).reduce((t,r)=>t+(r.amt||0),0);
+  rows.push("", [q("합계"),q(""),q(`봉투 ${ledger.length}개`),q(""),sum(),ledger.reduce((t,r)=>t+(r.ticket||0),0)].join(","));
+  rows.push([q("신랑측"),"","","",sum("신랑")].join(","), [q("신부측"),"","","",sum("신부")].join(","));
+  download(`축의금장부_${today()}.csv`, "﻿" + [head.map(q).join(","), ...rows].join("\r\n"), "text/csv;charset=utf-8");
+  toast("엑셀에서 열 수 있는 파일을 저장했어요");
+});
+$("#jsonBtn").addEventListener("click", ()=>{
+  if(!ledger.length){ toast("기록이 없어요"); return; }
+  download(`축의대_합치기_${today()}_${device}.json`, JSON.stringify({app:"wedding-ledger",v:1,device,ledger}), "application/json");
+  toast("합치기용 파일을 저장했어요");
+});
+$("#mergeFile").addEventListener("change", async e=>{
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const data = JSON.parse(await f.text());
+    if(data.app!=="wedding-ledger" || !Array.isArray(data.ledger)) throw new Error("형식");
+    const have = new Set(ledger.map(r=>r.id)); let added = 0, dups = 0;
+    const key = (name,amt) => [String(name).trim(), Number(amt)||0].join("|");
+    const mine = new Set(ledger.map(r=>key(r.name, r.amt)));
+    data.ledger.filter(r=>r && r.id && r.name && !have.has(r.id))
+      .sort((a,b)=>String(a.at).localeCompare(String(b.at)))
+      .forEach(r=>{ const dup = mine.has(key(r.name, r.amt)); if(dup) dups++;
+        ledger.push({ id:r.id, no:nextNo(), side:r.side==="신부"?"신부":"신랑", name:String(r.name), rel:String(r.rel||""),
+        amt:Math.max(0,Number(r.amt)||0), ticket:Math.max(0,Number(r.ticket)||0), memo:String((r.memo||"")+(r.no?` (다른 폰 ${r.no}번)`:"")+(dup?" ⚠ 중복일 수 있음":"")),
+        at:r.at||new Date().toISOString(), dev:r.dev||data.device||"" }); added++; });
+    saveLedger(); toast(added ? `${added}개 합쳤어요` + (dups ? ` · 중복일 수 있는 ${dups}개에 ⚠ 표시(메모 확인)` : "") : "새로 합칠 기록이 없어요");
+  }catch(err){ toast("합치기용 파일이 아니에요"); }
+  e.target.value = "";
+});
+function renderGuests(){
+  const g = store.get("wd_guests", []);
+  $("#guestList").innerHTML = g.map(v=>`<option value="${esc(v)}">`).join("");
+  $("#guestCount").textContent = g.length ? `${g.length}명 저장됨` : "";
+}
+$("#guestSave").addEventListener("click", ()=>{
+  const names = $("#guestPaste").value.split(/[\n,\t]+/).map(s=>s.replace(/^\s*\d+[.)]\s*/,"").trim()).filter(s=>s && s.length<=20);
+  const merged = [...new Set([...store.get("wd_guests", []), ...names])];
+  store.set("wd_guests", merged); $("#guestPaste").value=""; renderGuests(); toast(`명단 ${names.length}명 넣었어요`);
+});
+$("#resetLedger").addEventListener("click", ()=>{
+  if(!ledger.length) return;
+  if(confirm(`봉투 기록 ${ledger.length}개를 모두 지울까요?\n지우기 전에 「엑셀 파일 저장」을 해 두세요. 되돌릴 수 없어요.`)){
+    ledger = []; maxNo = 0; saveLedger(); clearForm(); toast("장부를 비웠어요"); }
+});
+
+const cIds = ["cInvite","cRate","cGuarantee","cMeal","cHall","cGift","cParty","cSdm"];
+const cSaved = store.get("wd_calc", {});
+cIds.forEach(id=>{ if(cSaved[id]!==undefined) $("#"+id).value = cSaved[id]; $("#"+id).addEventListener("input", calc); });
+function calc(){
+  const v = {}; cIds.forEach(id=>v[id] = Math.max(0, Number($("#"+id).value)||0)); store.set("wd_calc", v);
+  const eaters = Math.round(v.cInvite * v.cRate / 100);
+  const teams = Math.round(eaters / (v.cParty || 1));
+  const billed = Math.max(eaters, v.cGuarantee);
+  const meal = billed * v.cMeal;
+  const hallTotal = meal + v.cHall;
+  const gifts = teams * v.cGift;
+  const net = hallTotal + v.cSdm - gifts;
+  const unused = Math.max(0, v.cGuarantee - eaters);
+  $("#calcOut").innerHTML = `
+    <span>예상 식사 인원</span><b>${eaters.toLocaleString()}명</b>
+    <span>예상 축의금 봉투</span><b>${teams.toLocaleString()}개</b>
+    <span>식대를 내는 인원</span><b>${billed.toLocaleString()}명</b>
+    <span>식대 합계</span><b>${won(meal)}</b>
+    <span>홀 비용 합계 (식대+대관)</span><b>${won(hallTotal)}</b>
+    <span>예상 축의금</span><b>${won(gifts)}</b>
+    <span>${net>=0?"우리가 더 낼 돈":"남는 돈"}</span><b class="big">${won(Math.abs(net))}</b>`;
+  let note;
+  if(unused>0) note = `보증인원보다 <b>${unused}명</b> 적게 먹을 것 같아요. 안 먹은 식대 <b>${won(unused*v.cMeal)}</b>도 낼 수 있으니 계약서를 확인하세요. 보증인원을 줄일 수 있는지, 남는 식권을 답례품으로 바꿔 주는지 홀에 물어보세요.`;
+  else if(eaters>v.cGuarantee) note = `보증인원보다 <b>${eaters-v.cGuarantee}명</b> 더 올 것 같아요. 추가 인원 식대 단가가 같은지, 최대 몇 명까지 받는지 미리 확인하세요.`;
+  else note = "보증인원과 예상 식사 인원이 거의 같아요.";
+  $("#calcNote").innerHTML = note;
+}
+calc();
+
+const EXTRA = [
+  ["스튜디오", [
+    ["원본 사진 파일 구매비", "촬영 원본을 받으려면 따로 내는 경우가 많아요"],
+    ["수정본(보정) 추가 장수", "기본 보정 장수와 1장당 추가 가격"],
+    ["액자·앨범 업그레이드", "크기·페이지 추가"],
+    ["야외·추가 촬영 장소비", ""],
+    ["작가·실장 지정비", ""],
+  ]],
+  ["드레스", [
+    ["피팅비(드레스 투어)", "업체마다 1회 피팅비를 받기도 해요"],
+    ["본식 드레스 업그레이드", "라인·브랜드 변경 시 추가금"],
+    ["헬퍼(이모님) 비용", "본식 당일 드레스 도우미"],
+    ["턱시도·혼주 의상 대여", ""],
+    ["얼리 스타트(이른 시간) 비용", ""],
+  ]],
+  ["메이크업", [
+    ["원장·실장 지정비", ""],
+    ["혼주·가족 메이크업", "인원당 가격"],
+    ["얼리 스타트 비용", "아침 일찍 시작하면 추가"],
+    ["출장비", "식장으로 와 주는 경우"],
+  ]],
+  ["웨딩홀 · 당일", [
+    ["보증인원 미달 시 처리", "남는 식권 환불·답례품 전환이 되는지"],
+    ["꽃장식·연출 업그레이드", ""],
+    ["본식 사진·영상(DVD) 별도 여부", ""],
+    ["폐백실·신부대기실 비용", ""],
+    ["음료·주류 별도 여부", ""],
+    ["계약금 환불·날짜 변경 규정", "취소 위약금이 몇 % 인지"],
+  ]],
+];
+let extra = store.get("wd_extra", {}); // key -> {asked, incl, amt}
+function renderExtra(){
+  let html = "", i = 0;
+  EXTRA.forEach(([grp, items])=>{
+    html += `<h3>${grp}</h3><div class="partners" data-slot="${grp.startsWith("웨딩홀") ? "웨딩홀" : grp}"></div>`;
+    items.forEach(([t, s])=>{
+      const k = grp+"|"+t, e = extra[k] || {};
+      html += `<div class="check">
+        <input type="checkbox" data-k="${esc(k)}" data-f="asked" ${e.asked?"checked":""} aria-label="${esc(t)} 물어봄">
+        <div class="t">${esc(t)}${s?`<small>${esc(s)}</small>`:""}
+          <label style="display:flex;gap:6px;align-items:center;margin:6px 0 0;color:var(--muted)"><input type="checkbox" data-k="${esc(k)}" data-f="incl" ${e.incl?"checked":""} style="width:18px;height:18px;accent-color:var(--ok)"> 견적에 포함됨</label>
+        </div>
+        <input class="amt" type="number" inputmode="numeric" step="10000" placeholder="추가금(원)" data-k="${esc(k)}" data-f="amt" value="${e.amt||""}">
+      </div>`; i++;
+    });
+  });
+  $("#extraList").innerHTML = html; sumExtra(); renderPartners();
+}
+
+let region = store.get("wd_region", "");
+function withUtm(url, cat){
+  try{ const u = new URL(url); u.searchParams.set("utm_source","wedding-tool"); u.searchParams.set("utm_medium","banner"); u.searchParams.set("utm_campaign", cat); return u.toString(); }
+  catch(e){ return url; }
+}
+function safeUrl(url){ return /^(https?:|mailto:)/i.test(String(url||"")) ? url : "#"; }
+function renderPartners(){
+  document.querySelectorAll(".partners[data-slot]").forEach(box=>{
+    const cat = box.dataset.slot;
+    let list = PARTNERS.filter(p=>p.cat===cat && safeUrl(p.url)!=="#");
+    if(region) list = list.filter(p=>!p.region || p.region==="전국" || p.region===region);
+    list = list.slice(0, 2);
+    let html = list.map(p=>`<a class="partner" href="${esc(safeUrl(withUtm(p.url, cat)))}" target="_blank" rel="noopener sponsored">
+        <span class="ic">${p.img ? `<img src="${esc(safeUrl(p.img))}" alt="">` : (CAT_ICON[cat]||"💍")}</span>
+        <span class="tx"><b>${esc(p.name)}<span class="adtag">광고</span></b><span>${esc(p.desc||"")}${p.region&&p.region!=="전국"?` · ${esc(p.region)}`:""}</span></span>
+        <span class="go">보기 →</span></a>`).join("");
+    if(!list.length && PARTNER_CONTACT){
+      html = `<a class="partner recruit" href="${esc(safeUrl(PARTNER_CONTACT))}" target="_blank" rel="noopener">
+        <span class="ic">${CAT_ICON[cat]||"💍"}</span>
+        <span class="tx"><b>${esc(cat)} 업체 광고 자리</b><span>예비부부가 지금 이 화면을 보고 있어요 · 입점 문의</span></span>
+        <span class="go">문의 →</span></a>`;
+    }
+    box.innerHTML = html; box.hidden = !html;
+  });
+}
+if(PARTNERS.length || PARTNER_CONTACT){
+  $("#regionBox").hidden = false;
+  $("#region").innerHTML = `<option value="">전체</option>` + REGIONS.map(r=>`<option ${r===region?"selected":""}>${r}</option>`).join("");
+  $("#region").addEventListener("change", e=>{ region = e.target.value; store.set("wd_region", region); renderPartners(); });
+}
+function sumExtra(){
+  const keys = EXTRA.flatMap(([g,items])=>items.map(([t])=>g+"|"+t));
+  const asked = keys.filter(k=>extra[k]?.asked).length;
+  const total = keys.reduce((s,k)=>s+((extra[k]?.incl)?0:(Number(extra[k]?.amt)||0)),0);
+  const left = keys.length - asked;
+  $("#extraOut").innerHTML = `
+    <span>물어본 항목</span><b>${asked} / ${keys.length}</b>
+    <span>따로 낼 추가금 합계</span><b class="big">${won(total)}</b>
+    <span>아직 안 물어본 항목</span><b>${left}개</b>`;
+}
+$("#extraList").addEventListener("input", e=>{
+  const k = e.target.dataset.k, f = e.target.dataset.f; if(!k) return;
+  extra[k] = extra[k] || {};
+  extra[k][f] = e.target.type==="checkbox" ? e.target.checked : Math.max(0, Number(e.target.value)||0);
+  store.set("wd_extra", extra); sumExtra();
+});
+$("#resetExtra").addEventListener("click", ()=>{ if(confirm("추가금 체크를 모두 지울까요?")){ extra = {}; store.set("wd_extra", extra); renderExtra(); } });
+
+let given = store.get("wd_given", []);
+let vEditing = null;
+const normName = s => String(s||"").replace(/\s+/g,"");
+function vClear(){ $("#vName").value=""; $("#vAmt").value=""; $("#vRel").value=""; $("#vMemo").value=""; $("#vDate").value=today();
+  vEditing = null; $("#vEditTools").hidden = true; $("#vAdd").textContent = "낸 돈 기록하기"; }
+document.querySelectorAll("#vChips .chip").forEach(c=>c.addEventListener("click", ()=>{
+  const a = Number(c.dataset.a); const el = $("#vAmt"); el.value = a === 0 ? "" : (Number(el.value)||0) + a; }));
+function saveGiven(){ store.set("wd_given", given); renderGiven(); }
+$("#vAdd").addEventListener("click", ()=>{
+  const name = $("#vName").value.trim();
+  if(!name){ toast("이름을 적어 주세요"); $("#vName").focus(); return; }
+  const date = /^\d{4}-\d{1,2}-\d{1,2}$/.test($("#vDate").value.trim()) ? $("#vDate").value.trim() : today();
+  const rec = { name, kind: $("#vKind").value, date, amt: Math.max(0, Number($("#vAmt").value)||0), rel: $("#vRel").value.trim(), memo: $("#vMemo").value.trim() };
+  if(vEditing){ Object.assign(given.find(x=>x.id===vEditing), rec); toast("고쳤어요"); }
+  else { given.push(Object.assign({ id: uid() }, rec)); toast(`${name} · ${man(rec.amt)} 기록`); }
+  saveGiven(); vClear();
+});
+function receivedFrom(name){ const n = normName(name); return ledger.filter(r=>normName(r.name)===n).reduce((s,r)=>s+(r.amt||0),0); }
+function renderGiven(){
+  const total = given.reduce((s,r)=>s+(r.amt||0),0);
+  const year = String(new Date().getFullYear());
+  const thisYear = given.filter(r=>String(r.date).startsWith(year));
+  const recvTotal = ledger.reduce((s,r)=>s+(r.amt||0),0);
+  $("#vStats").innerHTML = `
+    <div class="stat"><div class="v">${man(total)}</div><div class="k">내가 낸 돈 · ${given.length}번</div></div>
+    <div class="stat"><div class="v">${man(thisYear.reduce((s,r)=>s+(r.amt||0),0))}</div><div class="k">올해 낸 돈 · ${thisYear.length}번</div></div>
+    <div class="stat"><div class="v">${man(recvTotal)}</div><div class="k">받은 돈 (축의대 장부)</div></div>
+    <div class="stat"><div class="v">${given.length ? man(Math.round(total/given.length/1000)*1000) : "0원"}</div><div class="k">한 번 평균</div></div>`;
+  const ft = $("#vFind").value.trim();
+  let rows = given.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  if(ft) rows = rows.filter(r=>normName(r.name).includes(normName(ft)) || (r.rel||"").includes(ft));
+  $("#vList").innerHTML = rows.length ? rows.map(r=>`
+    <tr><td style="white-space:nowrap">${esc(String(r.date).slice(2))}</td>
+      <td>${esc(r.name)}${r.rel?`<br><span class="muted">${esc(r.rel)}</span>`:""}${r.memo?`<br><span class="muted">${esc(r.memo)}</span>`:""}</td>
+      <td><span class="pill">${esc(r.kind)}</span></td>
+      <td class="n">${man(r.amt)}</td>
+      <td class="n"><button class="btn" data-vedit="${esc(r.id)}" style="padding:6px 8px;font-size:13px">수정</button></td></tr>`).join("")
+    : `<tr><td colspan="5" class="muted">${given.length ? "찾는 이름이 없어요" : "아직 기록이 없어요"}</td></tr>`;
+
+  const box = $("#vPerson");
+  const names = ft ? given.map(r=>r.name).concat(ledger.map(r=>r.name)).filter(n=>normName(n)===normName(ft)) : [];
+  if(names.length){
+    const n = names[0], gave = given.filter(r=>normName(r.name)===normName(n)).reduce((s,r)=>s+(r.amt||0),0), got = receivedFrom(n);
+    box.innerHTML = `<b>${esc(n)}</b> · 내가 낸 돈 <b>${man(gave)}</b> · 그분이 우리에게 낸 돈 <b>${man(got)}</b>` +
+      (got && !gave ? `<br>그분 일이 생기면 <b>${man(got)}</b> 정도가 기준이에요.` : "");
+    box.hidden = false;
+  } else box.hidden = true;
+}
+$("#vFind").addEventListener("input", renderGiven);
+$("#vList").addEventListener("click", e=>{
+  const id = e.target.dataset.vedit; if(!id) return;
+  const r = given.find(x=>x.id===id); if(!r) return;
+  vEditing = id; $("#vName").value=r.name; $("#vKind").value=r.kind; $("#vDate").value=r.date; $("#vAmt").value=r.amt||""; $("#vRel").value=r.rel||""; $("#vMemo").value=r.memo||"";
+  $("#vAdd").textContent = "고친 내용 저장"; $("#vEditTools").hidden = false;
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+$("#vCancel").addEventListener("click", vClear);
+$("#vDelete").addEventListener("click", ()=>{
+  const r = given.find(x=>x.id===vEditing); if(!r) return;
+  if(confirm(`${r.name} ${r.kind} 기록을 지울까요? 되돌릴 수 없어요.`)){ given = given.filter(x=>x.id!==r.id); saveGiven(); vClear(); toast("지웠어요"); }
+});
+$("#vCsv").addEventListener("click", ()=>{
+  if(!given.length){ toast("기록이 없어요"); return; }
+  const q = v => { const t = String(v??""); return `"${(/^[=+@-]/.test(t) ? "'" + t : t).replace(/"/g,'""')}"`; };
+  const head = ["날짜","이름","관계","무슨 일","낸 돈","그분이 우리에게 낸 돈","메모"];
+  const rows = given.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).map(r=>[r.date,r.name,r.rel,r.kind,r.amt||0,receivedFrom(r.name),r.memo].map(q).join(","));
+  rows.push("", [q("합계"),q(`${given.length}번`),"","",given.reduce((s,r)=>s+(r.amt||0),0)].join(","));
+  download(`내가낸경조사비_${today()}.csv`, "﻿" + [head.map(q).join(","), ...rows].join("\r\n"), "text/csv;charset=utf-8");
+  toast("엑셀에서 열 수 있는 파일을 저장했어요");
+});
+$("#vReset").addEventListener("click", ()=>{
+  if(!given.length) return;
+  if(confirm(`낸 돈 기록 ${given.length}개를 모두 지울까요?\n지우기 전에 「엑셀 파일 저장」을 해 두세요. 되돌릴 수 없어요.`)){ given = []; saveGiven(); vClear(); toast("비웠어요"); }
+});
+
+function renderAds(){
+  const tab = store.get("wd_tab","ledger");
+  const list = ADS.filter(a=>(!a.tab || a.tab===tab) && /^https:\/\/link\.coupang\.com\//.test(a.url)).slice(0,3);
+  $("#ads").hidden = !list.length;
+  if(!list.length) return;
+  $("#ads h2").textContent = AD_TITLE[tab] || "준비물 추천";
+  $("#adDisclosure").textContent = AD_DISCLOSURE;
+  $("#adList").innerHTML = list.map(a=>`<a href="${esc(a.url)}" target="_blank" rel="noopener sponsored">${esc(a.name)}<span class="adtag">광고</span> →</a>`).join("");
+}
+tabs.forEach(b => b.addEventListener("click", renderAds));
+if(ADS.length){
+  renderAds();
+}
+
+renderGuests(); renderLedger(); renderExtra(); renderPartners(); clearForm(); vClear(); renderGiven();
+</script>
+</body>
+</html>
